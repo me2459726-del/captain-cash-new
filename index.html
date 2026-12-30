@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>كابتن كاش - Captain Cash</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 900: '#0a3622', 800: '#0f5132', 700: '#146c43', 600: '#059669', 50: '#ecfdf5' },
+            talabat: { 50: '#fff7ed', 100: '#ffedd5', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { font-family: 'Cairo', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #e2e8f0; overscroll-behavior-y: contain; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex justify-center">
+
+  <!-- Mobile App Shell -->
+  <div id="app" class="w-full max-w-md min-h-screen bg-slate-50 shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] hidden bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2 transition-all">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">تم الحفظ</span>
+    </div>
+
+    <!-- Main Dynamic Content -->
+    <div id="main-view" class="flex-1 flex flex-col"></div>
+
+    <!-- Persistent Bottom Quick-Switch Navigation (Hidden on Entry Screen) -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur border-t border-slate-200 px-3 py-2 z-40 shadow-[0_-4px_20px_rgba(0,0,0,0.08)]">
+      <div class="grid grid-cols-3 gap-2 items-center">
+        <button onclick="switchAccount('talabat')" id="nav-talabat" class="flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-bold text-xs transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span>حساب طلبات</span>
+        </button>
+        <button onclick="switchAccount('entry')" class="flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-bold text-xs text-slate-500 hover:bg-slate-100 transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>الرئيسية</span>
+        </button>
+        <button onclick="switchAccount('personal')" id="nav-personal" class="flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-bold text-xs transition-all">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          <span>الحساب الشخصي</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Settings & Backup Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 fade-in max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-lg font-extrabold text-slate-900">الإعدادات والنسخ الاحتياطي</h3>
+          <button onclick="closeSettings()" class="p-2 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">✕</button>
+        </div>
+        <div class="space-y-3">
+          <button onclick="exportBackup()" class="w-full py-3.5 px-4 rounded-2xl bg-[#0f5132] text-white font-bold flex items-center justify-center gap-2 shadow-md active:scale-[0.98]">
+            <span>📥 تصدير نسخة احتياطية (JSON)</span>
+          </button>
+          <label class="w-full py-3.5 px-4 rounded-2xl bg-slate-800 text-white font-bold flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-[0.98]">
+            <span>📤 استرجاع نسخة احتياطية</span>
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+          <button onclick="loadDemoData()" class="w-full py-3.5 px-4 rounded-2xl bg-orange-100 text-orange-700 font-bold flex items-center justify-center gap-2 active:scale-[0.98]">
+            <span>🧪 تحميل بيانات تجريبية للاختبار</span>
+          </button>
+          <div class="pt-3 border-t border-slate-200">
+            <button onclick="confirmClearAll()" class="w-full py-3 px-4 rounded-2xl bg-red-50 text-red-600 border border-red-200 font-bold active:scale-[0.98]">
+              🗑️ مسح جميع البيانات نهائيًا
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl fade-in">
+        <div id="confirm-title" class="text-lg font-extrabold text-slate-900 mb-2">تأكيد</div>
+        <p id="confirm-text" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-3">
+          <button id="confirm-yes" class="py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm">تأكيد</button>
+          <button onclick="closeConfirm()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Method + Partial Amount Modal (for Settle / Repay) -->
+    <div id="method-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl fade-in space-y-3.5">
+        <div id="method-title" class="text-lg font-extrabold text-slate-900">اختر الوسيلة</div>
+        <p id="method-text" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div id="method-amount-wrap" class="hidden text-right space-y-1">
+          <label class="block text-[11px] font-bold text-slate-600">المبلغ (تقدر تكتب جزء أو المبلغ كله):</label>
+          <input id="method-amount-input" type="number" step="any" inputmode="decimal" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-300 font-black text-center text-lg outline-none focus:border-emerald-600" />
+          <div class="flex justify-between text-[10px] font-bold text-slate-500">
+            <span>المتبقي: <strong id="method-max-label">0</strong> ج</span>
+            <button type="button" onclick="document.getElementById('method-amount-input').value = methodMaxAmount" class="text-emerald-700 underline">المبلغ كله</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <button onclick="confirmMethodChoice('cash')" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">💵 كاش (الجيب)</button>
+          <button onclick="confirmMethodChoice('vodafone')" class="w-full py-3 rounded-xl bg-red-600 text-white font-bold text-sm">📱 فودافون كاش</button>
+          <button onclick="confirmMethodChoice('instapay')" class="w-full py-3 rounded-xl bg-sky-600 text-white font-bold text-sm">⚡ إنستا باي</button>
+          <button onclick="closeMethodModal()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm mt-1">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+// ==================== DATA & STATE ====================
+const STORAGE_KEY = 'captain_cash_v3_data';
+const ESSENTIAL_PRESETS = ['بنزين', 'أكل', 'صيانة', 'شحن رصيد', 'سداد الدين'];
+
+// ==================== CORE HELPERS ====================
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function todayMonthISO() {
+  return todayISO().slice(0, 7);
+}
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function fmt(n) {
+  const num = Number(n) || 0;
+  return Number.isInteger(num) ? num.toLocaleString('en-US') : num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+function methodLabel(m) {
+  if (m === 'cash') return 'كاش';
+  if (m === 'vodafone') return 'فودافون كاش';
+  if (m === 'instapay') return 'إنستا باي';
+  return m || 'كاش';
+}
+function getLendingRemaining(l) {
+  if (l.returned) return 0;
+  const total = Number(l.amount) || 0;
+  const paid = Number(l.paidAmount) || 0;
+  return Math.max(0, total - paid);
+}
+function getDebtRemaining(d) {
+  if (d.repaid) return 0;
+  const total = Number(d.amount) || 0;
+  const paid = Number(d.paidAmount) || 0;
+  return Math.max(0, total - paid);
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultData();
+    return { ...defaultData(), ...JSON.parse(raw) };
+  } catch (e) {
+    return defaultData();
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('تعذر حفظ البيانات على الجهاز', '❌');
+  }
+}
+let toastTimer = null;
+function showToast(msg, icon = '✅') {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+function openSettings() {
+  document.getElementById('settings-modal')?.classList.remove('hidden');
+}
+function closeSettings() {
+  document.getElementById('settings-modal')?.classList.add('hidden');
+}
+let confirmCallback = null;
+function askConfirm(title, text, onYes) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-text').textContent = text;
+  confirmCallback = onYes;
+  const yesBtn = document.getElementById('confirm-yes');
+  yesBtn.onclick = () => {
+    const cb = confirmCallback;
+    closeConfirm();
+    if (cb) cb();
+  };
+  document.getElementById('confirm-modal')?.classList.remove('hidden');
+}
+function closeConfirm() {
+  document.getElementById('confirm-modal')?.classList.add('hidden');
+  confirmCallback = null;
+}
+
+let methodCallback = null;
+let methodMaxAmount = 0;
+let methodUsesAmount = false;
+function askMethodModal(title, text, cb, maxAmount = null) {
+  document.getElementById('method-title').textContent = title;
+  document.getElementById('method-text').textContent = text;
+  methodCallback = cb;
+  const wrap = document.getElementById('method-amount-wrap');
+  const inp = document.getElementById('method-amount-input');
+  if (maxAmount !== null && maxAmount > 0) {
+    methodUsesAmount = true;
+    methodMaxAmount = maxAmount;
+    wrap.classList.remove('hidden');
+    inp.value = maxAmount;
+    document.getElementById('method-max-label').textContent = fmt(maxAmount);
+  } else {
+    methodUsesAmount = false;
+    methodMaxAmount = 0;
+    wrap.classList.add('hidden');
+  }
+  document.getElementById('method-modal')?.classList.remove('hidden');
+}
+function confirmMethodChoice(method) {
+  let chosenAmount = methodMaxAmount;
+  if (methodUsesAmount) {
+    const inp = document.getElementById('method-amount-input');
+    chosenAmount = Number(inp.value);
+    if (!chosenAmount || chosenAmount <= 0) {
+      showToast('أدخل مبلغًا صحيحًا أكبر من صفر', '⚠️');
+      return;
+    }
+    if (chosenAmount > methodMaxAmount) {
+      chosenAmount = methodMaxAmount;
+    }
+  }
+  const cb = methodCallback;
+  closeMethodModal();
+  if (cb) cb(method, chosenAmount);
+}
+function closeMethodModal() {
+  document.getElementById('method-modal')?.classList.add('hidden');
+  methodCallback = null;
+  methodUsesAmount = false;
+}
+
+const defaultData = () => ({
+  orders: [],
+  payouts: [],
+  deposits: [],
+  resets: [],
+  workExpenses: [],
+  personalAdditions: [],
+  personalExpenses: [],
+  lendings: [],
+  debts: []
+});
+
+let state = loadState();
+let currentView = 'entry';
+let talabatSubView = 'home';
+let personalSubView = 'home';
+let selectedPerson = '';
+let editingItem = null;
+let searchCode = '';
+let reportDate = todayISO();
+let reportMonth = todayMonthISO();
+let reportMode = 'daily';
+let reportDetailTab = '';
+let selectedExpenseGroup = '';
+let orderForm = { type: 'partner', paymentMethod: 'cash', paidToRestaurant: '', expected: '', collected: '', orderCode: '', date: todayISO() };
+let expenseForm = { categoryType: 'essential', name: ESSENTIAL_PRESETS[0], amount: '', paymentMethod: 'cash', date: todayISO(), personName: '' };
+let lendingForm = { personName: '', amount: '', paymentMethod: 'cash', date: todayISO(), note: '', deductFromBalance: false };
+let debtForm = { personName: '', amount: '', paymentMethod: 'cash', date: todayISO(), note: '', addToBalance: true };
+
+function goPersonal(sub, person = '') {
+  personalSubView = sub;
+  editingItem = null;
+  if (person) selectedPerson = person;
+  if (sub === 'add_expense') {
+    expenseForm = { categoryType: 'essential', name: ESSENTIAL_PRESETS[0], amount: '', paymentMethod: 'cash', date: todayISO(), personName: '' };
+  }
+  if (sub === 'lending') {
+    lendingForm = { personName: '', amount: '', paymentMethod: 'cash', date: todayISO(), note: '', deductFromBalance: false };
+  }
+  if (sub === 'debts') {
+    debtForm = { personName: '', amount: '', paymentMethod: 'cash', date: todayISO(), note: '', addToBalance: true };
+  }
+  if (sub === 'report') {
+    reportDetailTab = '';
+    selectedExpenseGroup = '';
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== EXPENSE GROUPING HELPER ====================
+function getExpenseGroupKey(rawName) {
+  const clean = (rawName || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return 'أخرى';
+  const words = clean.split(' ');
+  if (words.length >= 2) {
+    return `${words[0]} ${words[1]}`;
+  }
+  return clean;
+}
+
+function groupExpensesByPrefix(list) {
+  const map = new Map();
+  list.forEach(item => {
+    const key = getExpenseGroupKey(item.name);
+    if (!map.has(key)) map.set(key, { key, total: 0, items: [] });
+    const g = map.get(key);
+    g.total += (Number(item.amount) || 0);
+    g.items.push(item);
+  });
+  return Array.from(map.values()).sort((a, b) => b.total - a.total);
+}
+
+// ==================== PEOPLE LEDGER HELPERS ====================
+function getAllPeopleNames() {
+  const set = new Set();
+  state.lendings.forEach(l => { if ((l.personName || '').trim()) set.add(l.personName.trim()); });
+  state.debts.forEach(d => { if ((d.personName || '').trim()) set.add(d.personName.trim()); });
+  [...state.workExpenses, ...state.personalExpenses].forEach(e => {
+    if (e.name === 'سداد الدين' && (e.personName || '').trim()) set.add(e.personName.trim());
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b, 'ar'));
+}
+
+function getPersonLedger(personName) {
+  const target = (personName || '').trim();
+  const txs = [];
+  let lent = 0;
+  let borrowed = 0;
+  let repaid = 0;
+
+  state.lendings.filter(l => (l.personName || '').trim() === target).forEach(l => {
+    const rem = getLendingRemaining(l);
+    const paid = Number(l.paidAmount) || 0;
+    lent += rem;
+    const statusTxt = l.returned ? 'سلفة (تم استردادها بالكامل ✅)' : (paid > 0 ? `سلفته (استرديت ${fmt(paid)} ج • متبقي ${fmt(rem)} ج)` : 'سلفته');
+    txs.push({
+      id: l.id,
+      kind: 'lend',
+      typeLabel: statusTxt,
+      amount: Number(l.amount) || 0,
+      method: l.paymentMethod,
+      date: l.date,
+      note: l.note || '',
+      createdAt: l.createdAt || ''
+    });
+  });
+  state.debts.filter(d => (d.personName || '').trim() === target).forEach(d => {
+    const rem = getDebtRemaining(d);
+    const paid = Number(d.paidAmount) || 0;
+    borrowed += rem;
+    const statusTxt = d.repaid ? 'دين (تم السداد بالكامل ✅)' : (paid > 0 ? `استلفت منه (سددت ${fmt(paid)} ج • متبقي ${fmt(rem)} ج)` : 'استلفت منه');
+    txs.push({
+      id: d.id,
+      kind: 'debt',
+      typeLabel: statusTxt,
+      amount: Number(d.amount) || 0,
+      method: d.paymentMethod || 'cash',
+      date: d.date,
+      note: d.note || '',
+      createdAt: d.createdAt || ''
+    });
+  });
+  state.workExpenses.filter(e => e.name === 'سداد الدين' && (e.personName || '').trim() === target).forEach(e => {
+    const amt = Number(e.amount) || 0;
+    repaid += amt;
+    txs.push({ id: e.id, kind: 'wexp', typeLabel: 'سداد دين (مصروف طلبات)', amount: amt, method: 'cash', date: e.date, note: '', createdAt: e.createdAt || '' });
+  });
+  state.personalExpenses.filter(e => e.name === 'سداد الدين' && (e.personName || '').trim() === target).forEach(e => {
+    const amt = Number(e.amount) || 0;
+    repaid += amt;
+    txs.push({ id: e.id, kind: 'pexp', typeLabel: 'سداد دين (مصروف شخصي)', amount: amt, method: e.paymentMethod, date: e.date, note: '', createdAt: e.createdAt || '' });
+  });
+
+  txs.sort((a, z) => (z.date + z.createdAt).localeCompare(a.date + a.createdAt));
+  const net = lent - borrowed;
+  let statusText = 'الحساب متعادل';
+  let statusCls = 'text-slate-600 bg-slate-100';
+  if (net > 0) { statusText = `ليك عنده ${fmt(net)} ج`; statusCls = 'text-emerald-700 bg-emerald-50 border-emerald-200'; }
+  if (net < 0) { statusText = `عليك ليه ${fmt(Math.abs(net))} ج`; statusCls = 'text-rose-700 bg-rose-50 border-rose-200'; }
+  return { name: target, txs, lent, borrowed, repaid, net, statusText, statusCls };
+}
+
+function getLatestEntryId(arr) {
+  if (!arr || !arr.length) return null;
+  return [...arr].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')))[0].id;
+}
+
+// ==================== PURE BALANCE CALCULATIONS ====================
+function calcOrderEffects(o) {
+  const paid = o.type === 'non_partner' ? (Number(o.paidToRestaurant) || 0) : 0;
+  const expected = Number(o.expected) || 0;
+  const collected = Number(o.collected) || 0;
+  const tip = collected - expected;
+  const walletDelta = o.type === 'partner' ? expected : (expected - paid);
+  const cashDelta = -paid + (o.paymentMethod === 'cash' ? collected : 0);
+  const vodafoneDelta = o.paymentMethod === 'vodafone' ? collected : 0;
+  const instapayDelta = o.paymentMethod === 'instapay' ? collected : 0;
+  return { paid, expected, collected, tip, walletDelta, cashDelta, vodafoneDelta, instapayDelta };
+}
+
+function computeBalances(upToDate = null) {
+  const keep = (item) => !upToDate || (item.date || '') <= upToDate;
+  let talabatWallet = 0, cash = 0, vodafone = 0, instapay = 0;
+
+  state.orders.filter(keep).forEach(o => {
+    const e = calcOrderEffects(o);
+    talabatWallet += e.walletDelta;
+    cash += e.cashDelta;
+    vodafone += e.vodafoneDelta;
+    instapay += e.instapayDelta;
+  });
+
+  state.payouts.filter(keep).forEach(p => { talabatWallet -= (Number(p.amount) || 0); });
+
+  state.deposits.filter(keep).forEach(d => {
+    const amt = Number(d.amount) || 0;
+    talabatWallet -= amt;
+    if (d.paymentMethod === 'cash') cash -= amt;
+    else if (d.paymentMethod === 'vodafone') vodafone -= amt;
+    else if (d.paymentMethod === 'instapay') instapay -= amt;
+  });
+
+  state.resets.filter(keep).forEach(r => { talabatWallet -= (Number(r.amount) || 0); });
+  state.workExpenses.filter(keep).forEach(w => { cash -= (Number(w.amount) || 0); });
+
+  state.personalAdditions.filter(keep).forEach(a => {
+    const amt = Number(a.amount) || 0;
+    if (a.paymentMethod === 'cash') cash += amt;
+    else if (a.paymentMethod === 'vodafone') vodafone += amt;
+    else if (a.paymentMethod === 'instapay') instapay += amt;
+  });
+
+  state.personalExpenses.filter(keep).forEach(e => {
+    const amt = Number(e.amount) || 0;
+    if (e.paymentMethod === 'cash') cash -= amt;
+    else if (e.paymentMethod === 'vodafone') vodafone -= amt;
+    else if (e.paymentMethod === 'instapay') instapay -= amt;
+  });
+
+  state.lendings.filter(keep).forEach(l => {
+    if (l.deductFromBalance) {
+      const amt = Number(l.amount) || 0;
+      if (l.paymentMethod === 'cash') cash -= amt;
+      else if (l.paymentMethod === 'vodafone') vodafone -= amt;
+      else if (l.paymentMethod === 'instapay') instapay -= amt;
+    }
+  });
+
+  state.debts.filter(keep).forEach(d => {
+    if (d.addToBalance) {
+      const amt = Number(d.amount) || 0;
+      if (d.paymentMethod === 'cash') cash += amt;
+      else if (d.paymentMethod === 'vodafone') vodafone += amt;
+      else if (d.paymentMethod === 'instapay') instapay += amt;
+    }
+  });
+
+  cash = Math.max(0, cash);
+  vodafone = Math.max(0, vodafone);
+  instapay = Math.max(0, instapay);
+
+  const totalLent = state.lendings
+    .filter(l => !l.returned && keep(l))
+    .reduce((s, l) => s + getLendingRemaining(l), 0);
+
+  const totalUnpaidDebts = state.debts
+    .filter(d => !d.repaid && keep(d))
+    .reduce((s, d) => s + getDebtRemaining(d), 0);
+
+  const personalTotal = cash + vodafone + instapay;
+  const netLendingDebts = totalLent - totalUnpaidDebts;
+
+  return { talabatWallet, cash, vodafone, instapay, personalTotal, totalLent, totalUnpaidDebts, netLendingDebts };
+}
+
+function getPreviousMonthBalance() {
+  const curMonth = todayMonthISO();
+  let prevWallet = 0;
+  state.orders.filter(o => o.date.slice(0, 7) < curMonth).forEach(o => prevWallet += calcOrderEffects(o).walletDelta);
+  state.payouts.filter(p => p.date.slice(0, 7) < curMonth).forEach(p => prevWallet -= Number(p.amount) || 0);
+  state.deposits.filter(d => d.date.slice(0, 7) < curMonth).forEach(d => prevWallet -= Number(d.amount) || 0);
+  state.resets.forEach(r => prevWallet -= Number(r.amount) || 0);
+  return prevWallet;
+}
+
+function getWalletStatus(bal) {
+  if (bal > 0) return { label: 'مستحق للشركة عليك', cls: 'text-red-600', bg: 'bg-red-50 border-red-200', prefix: '+' };
+  if (bal < 0) return { label: 'مستحق ليك من الشركة', cls: 'text-emerald-700', bg: 'bg-emerald-50 border-emerald-200', prefix: '' };
+  return { label: 'الحساب متعادل', cls: 'text-slate-600', bg: 'bg-slate-100 border-slate-200', prefix: '' };
+}
+
+// ==================== NAVIGATION ====================
+function switchAccount(acc) {
+  currentView = acc;
+  editingItem = null;
+  if (acc === 'talabat') talabatSubView = 'home';
+  if (acc === 'personal') personalSubView = 'home';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goTalabat(sub) {
+  talabatSubView = sub;
+  editingItem = null;
+  if (sub === 'add_order') {
+    orderForm = { type: 'partner', paymentMethod: 'cash', paidToRestaurant: '', expected: '', collected: '', orderCode: '', date: todayISO() };
+  }
+  if (sub === 'expenses') {
+    expenseForm = { categoryType: 'essential', name: ESSENTIAL_PRESETS[0], amount: '', paymentMethod: 'cash', date: todayISO(), personName: '' };
+  }
+  if (sub === 'report') {
+    reportDetailTab = '';
+    selectedExpenseGroup = '';
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateBottomNav() {
+  const nav = document.getElementById('bottom-nav');
+  if (!nav) return;
+  if (currentView === 'entry') {
+    nav.classList.add('hidden');
+    return;
+  }
+  nav.classList.remove('hidden');
+  const nt = document.getElementById('nav-talabat');
+  const np = document.getElementById('nav-personal');
+  nt.className = currentView === 'talabat'
+    ? 'flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-extrabold text-xs bg-orange-600 text-white shadow-md transition-all'
+    : 'flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-bold text-xs text-slate-500 hover:bg-orange-50 hover:text-orange-600 transition-all';
+  np.className = currentView === 'personal'
+    ? 'flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-extrabold text-xs bg-[#0f5132] text-white shadow-md transition-all'
+    : 'flex flex-col items-center justify-center py-2 px-3 rounded-2xl font-bold text-xs text-slate-500 hover:bg-emerald-50 hover:text-[#0f5132] transition-all';
+}
+
+// ==================== MAIN RENDER ====================
+function render() {
+  updateBottomNav();
+  const root = document.getElementById('main-view');
+  if (!root) return;
+  if (currentView === 'entry') {
+    root.innerHTML = renderEntryScreen();
+  } else if (currentView === 'talabat') {
+    root.innerHTML = renderTalabatShell();
+    if (talabatSubView === 'add_order') updateOrderLivePreview();
+  } else if (currentView === 'personal') {
+    root.innerHTML = renderPersonalShell();
+  }
+}
+
+// ==================== 1. ENTRY SCREEN ====================
+function renderEntryScreen() {
+  const b = computeBalances();
+  const ws = getWalletStatus(b.talabatWallet);
+  return `
+    <div class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-[#0a3622] via-[#0f5132] to-slate-900 text-white min-h-screen fade-in">
+      <div class="flex items-center justify-between pt-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-emerald-400 flex items-center justify-center font-black text-lg shadow-lg text-white">CC</div>
+          <div>
+            <h1 class="text-xl font-black tracking-tight leading-none">كابتن كاش</h1>
+            <p class="text-[11px] text-emerald-200 font-semibold mt-0.5">Captain Cash • بدون إنترنت</p>
+          </div>
+        </div>
+        <button onclick="openSettings()" class="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 transition" title="الإعدادات">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+
+      <div class="my-auto py-8 space-y-5">
+        <div class="text-center mb-6">
+          <h2 class="text-2xl font-black mb-1">اختر الحساب للدخول</h2>
+          <p class="text-sm text-emerald-100/80">حسابين مستقلين مع ربط ذكي للكاش والمصاريف</p>
+        </div>
+
+        <button onclick="switchAccount('personal')" class="w-full text-right p-5 rounded-3xl bg-white text-slate-900 shadow-xl active:scale-[0.98] transition-all group">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-[#0f5132] flex items-center justify-center text-3xl">💼</div>
+              <div>
+                <div class="text-xl font-black text-[#0f5132]">الحساب الشخصي</div>
+                <div class="text-xs text-slate-500 mt-0.5 font-semibold">كاش • فودافون • إنستا • سلف وديون</div>
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-emerald-100 text-[#0f5132] flex items-center justify-center font-black text-lg group-hover:-translate-x-1 transition">←</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500 font-bold">إجمالي أموالك الفعلية</span>
+            <span class="font-black text-base text-[#0f5132]">${fmt(b.personalTotal)} ج</span>
+          </div>
+        </button>
+
+        <button onclick="switchAccount('talabat')" class="w-full text-right p-5 rounded-3xl bg-gradient-to-l from-orange-600 to-orange-500 shadow-xl shadow-orange-950/40 border border-orange-300/25 active:scale-[0.98] transition-all group">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">🛵</div>
+              <div>
+                <div class="text-xl font-black">حساب طلبات</div>
+                <div class="text-xs text-orange-100 mt-0.5">الأوردرات • المحفظة • القبض • المصاريف</div>
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-lg group-hover:-translate-x-1 transition">←</div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+            <span class="text-orange-100">محفظة طلبات (${ws.label})</span>
+            <span class="font-black text-base" dir="ltr">${ws.prefix}${fmt(b.talabatWallet)} ج</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="text-center text-[11px] text-emerald-100/70 pb-2">
+        البيانات محفوظة تلقائيًا على جهازك (Offline) • <button onclick="loadDemoData()" class="underline text-orange-300 font-bold">جرّب ببيانات وهمية</button>
+      </div>
+    </div>
+  `;
+}
+
+// ==================== 2. TALABAT ACCOUNT ====================
+function renderTalabatShell() {
+  const b = computeBalances();
+  let body = '';
+  if (talabatSubView === 'home') body = renderTalabatHome(b);
+  else if (talabatSubView === 'add_order') body = renderTalabatAddOrder();
+  else if (talabatSubView === 'wallet') body = renderTalabatWallet(b);
+  else if (talabatSubView === 'payout') body = renderTalabatPayout(b);
+  else if (talabatSubView === 'expenses') body = renderTalabatExpenses(b);
+  else if (talabatSubView === 'report') body = renderTalabatReport();
+
+  const titles = {
+    home: 'حساب طلبات',
+    add_order: editingItem ? 'تعديل أوردر' : 'إضافة أوردر جديد',
+    wallet: 'محفظة طلبات',
+    payout: 'القبض الأسبوعي',
+    expenses: 'مصاريف طلبات',
+    report: 'تقرير طلبات'
+  };
+
+  return `
+    <div class="flex flex-col min-h-screen pb-28 bg-slate-50 fade-in">
+      <header class="bg-gradient-to-l from-orange-600 to-orange-500 text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-md sticky top-0 z-30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            ${talabatSubView !== 'home' ? `<button onclick="goTalabat('home')" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-bold text-lg">→</button>` : `<div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-xl">🛵</div>`}
+            <div>
+              <h1 class="text-lg font-black leading-none">${titles[talabatSubView]}</h1>
+              <p class="text-[11px] text-orange-100 mt-1">فلوس الجيب (الكاش): <strong class="text-white">${fmt(b.cash)} ج</strong></p>
+            </div>
+          </div>
+          <button onclick="openSettings()" class="p-2 rounded-xl bg-white/20 hover:bg-white/30">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="p-4 flex-1 space-y-4">${body}</div>
+    </div>
+  `;
+}
+
+function renderTalabatHome(b) {
+  const isFirstOfMonth = new Date().getDate() === 1;
+  const filteredOrders = [...state.orders]
+    .sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')))
+    .filter(o => !searchCode.trim() || (o.orderCode || '').toLowerCase().includes(searchCode.trim().toLowerCase()));
+
+  return `
+    ${isFirstOfMonth ? `
+      <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-3">
+        <div class="text-xs font-bold text-amber-900">اليوم 1 في الشهر — يمكنك تصفير رصيد الشهر القديم يدويًا.</div>
+        <button onclick="goTalabat('wallet')" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold">تصفير المحفظة</button>
+      </div>
+    ` : ''}
+
+    <button onclick="goTalabat('add_order')" class="w-full py-5 px-6 rounded-3xl bg-gradient-to-l from-orange-600 to-orange-500 text-white shadow-lg shadow-orange-500/30 flex items-center justify-center gap-3 text-xl font-black active:scale-[0.98] transition">
+      <span class="w-9 h-9 rounded-full bg-white/25 flex items-center justify-center text-2xl">+</span>
+      <span>إضافة أوردر</span>
+    </button>
+
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="goTalabat('wallet')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97] transition">
+        <span class="text-2xl">👛</span>
+        <span class="font-extrabold text-sm text-slate-800">المحفظة</span>
+      </button>
+      <button onclick="goTalabat('payout')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97] transition">
+        <span class="text-2xl">💸</span>
+        <span class="font-extrabold text-sm text-slate-800">القبض</span>
+      </button>
+      <button onclick="goTalabat('report')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97] transition">
+        <span class="text-2xl">📊</span>
+        <span class="font-extrabold text-sm text-slate-800">التقرير</span>
+      </button>
+      <button onclick="goTalabat('expenses')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97] transition">
+        <span class="text-2xl">⛽</span>
+        <span class="font-extrabold text-sm text-slate-800">المصاريف</span>
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-100 flex items-center gap-2">
+      <span class="pr-2 text-slate-400">🔍</span>
+      <input type="text" value="${searchCode}" oninput="searchCode=this.value; renderTalabatOrdersOnly()" placeholder="ابحث بكود الأوردر..." class="w-full py-2 text-sm bg-transparent outline-none font-semibold" />
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-2 px-1">
+        <h3 class="font-extrabold text-sm text-slate-700">أحدث الأوردرات (${filteredOrders.length})</h3>
+      </div>
+      <div id="talabat-orders-list" class="space-y-2.5">${renderOrdersListHTML(filteredOrders)}</div>
+    </div>
+  `;
+}
+
+function renderTalabatOrdersOnly() {
+  const el = document.getElementById('talabat-orders-list');
+  if (!el) return;
+  const filtered = [...state.orders]
+    .sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')))
+    .filter(o => !searchCode.trim() || (o.orderCode || '').toLowerCase().includes(searchCode.trim().toLowerCase()));
+  el.innerHTML = renderOrdersListHTML(filtered);
+}
+
+function renderOrdersListHTML(list) {
+  if (!list.length) {
+    return `<div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-sm border border-dashed border-slate-200">لا توجد أوردرات مسجلة حتى الآن.</div>`;
+  }
+  const latestOrderId = getLatestEntryId(state.orders);
+  return list.map(o => {
+    const e = calcOrderEffects(o);
+    const isLatest = o.id === latestOrderId;
+    return `
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border ${isLatest ? 'border-orange-300 ring-1 ring-orange-200' : 'border-slate-100'}">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${o.type === 'partner' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}">${o.type === 'partner' ? 'مطعم شريك' : 'مطعم غير شريك'}</span>
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">${methodLabel(o.paymentMethod)}</span>
+              ${o.orderCode ? `<span class="text-[11px] font-black text-slate-500">#${o.orderCode}</span>` : ''}
+              ${isLatest ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-orange-600 text-white font-bold">آخر أوردر</span>` : ''}
+            </div>
+            <div class="text-xs text-slate-500 mt-1.5 font-semibold">
+              ${o.type === 'non_partner' ? `المطعم: ${fmt(e.paid)} ج • ` : ''}المطلوب: ${fmt(e.expected)} ج • المحصّل: ${fmt(e.collected)} ج
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${o.date}</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="editOrder('${o.id}')" class="px-2 py-1.5 rounded-xl ${isLatest ? 'bg-orange-100 text-orange-700 font-bold' : 'bg-slate-100 text-slate-600'} text-xs">${isLatest ? '✏️ تعديل' : '✏️'}</button>
+            <button onclick="deleteOrder('${o.id}')" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-red-100 hover:text-red-600 text-xs">🗑️</button>
+          </div>
+        </div>
+        <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold">
+          <span class="text-orange-600" dir="ltr">محفظة: ${e.walletDelta >= 0 ? '+' : ''}${fmt(e.walletDelta)} ج</span>
+          <span class="text-emerald-700">جيب: ${e.cashDelta >= 0 ? '+' : ''}${fmt(e.cashDelta)} ج</span>
+          <span class="text-amber-600">إكرامية: ${fmt(e.tip)} ج</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTalabatAddOrder() {
+  const f = orderForm;
+  return `
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-4">
+      <div>
+        <label class="block text-xs font-extrabold text-slate-600 mb-2">نوع المطعم</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="orderForm.type='partner'; render();" class="py-3 rounded-2xl font-extrabold text-sm border-2 transition ${f.type === 'partner' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-500'}">مطعم شريك</button>
+          <button type="button" onclick="orderForm.type='non_partner'; render();" class="py-3 rounded-2xl font-extrabold text-sm border-2 transition ${f.type === 'non_partner' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-500'}">مطعم غير شريك</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-600 mb-2">طريقة دفع العميل</label>
+        <div class="grid grid-cols-3 gap-2">
+          ${['cash', 'vodafone', 'instapay'].map(m => `
+            <button type="button" onclick="orderForm.paymentMethod='${m}'; render();" class="py-2.5 rounded-xl font-bold text-xs border-2 transition ${f.paymentMethod === m ? 'border-[#0f5132] bg-emerald-50 text-[#0f5132]' : 'border-slate-200 text-slate-500'}">${methodLabel(m)}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      ${f.type === 'non_partner' ? `
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">المبلغ المدفوع للمطعم (يُخصم كاش من الجيب)</label>
+          <input type="number" step="any" inputmode="decimal" value="${f.paidToRestaurant}" oninput="orderForm.paidToRestaurant=this.value; updateOrderLivePreview()" placeholder="مثال: 100" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none focus:border-orange-500" />
+        </div>
+      ` : ''}
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">المبلغ المطلوب حسب التطبيق</label>
+        <input type="number" step="any" inputmode="decimal" value="${f.expected}" oninput="orderForm.expected=this.value; updateOrderLivePreview()" placeholder="مثال: 150" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none focus:border-orange-500" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-slate-700 mb-1">المبلغ المحصّل فعليًا من العميل (${methodLabel(f.paymentMethod)})</label>
+        <input type="number" step="any" inputmode="decimal" value="${f.collected}" oninput="orderForm.collected=this.value; updateOrderLivePreview()" placeholder="مثال: 170" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none focus:border-orange-500" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">كود الأوردر (اختياري)</label>
+          <input type="text" value="${f.orderCode}" oninput="orderForm.orderCode=this.value" placeholder="#1234" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">التاريخ</label>
+          <input type="date" value="${f.date}" onchange="orderForm.date=this.value" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none focus:border-orange-500" />
+        </div>
+      </div>
+
+      <div id="order-live-preview" class="bg-slate-900 text-white rounded-2xl p-4 space-y-2 text-xs font-bold"></div>
+
+      <div class="sticky bottom-20 pt-2">
+        <button type="button" onclick="saveOrder()" class="w-full py-4 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-black text-base shadow-xl shadow-orange-600/35 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>✅ ${editingItem ? 'حفظ تعديل الأوردر' : 'حفظ الأوردر'}</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function updateOrderLivePreview() {
+  const el = document.getElementById('order-live-preview');
+  if (!el) return;
+  const e = calcOrderEffects(orderForm);
+  const onlineLine = orderForm.paymentMethod !== 'cash'
+    ? `<div class="flex justify-between"><span>${methodLabel(orderForm.paymentMethod)} (الحساب الشخصي):</span><span class="text-sky-300" dir="ltr">+${fmt(e.collected)} ج</span></div>`
+    : '';
+  el.innerHTML = `
+    <div class="text-slate-400 text-[11px] mb-1">معاينة تأثير الأوردر قبل الحفظ:</div>
+    <div class="flex justify-between"><span>الإكرامية (المحصّل - المطلوب):</span><span class="text-amber-400">${fmt(e.tip)} ج</span></div>
+    <div class="flex justify-between"><span>محفظة طلبات:</span><span class="text-orange-400" dir="ltr">${e.walletDelta >= 0 ? '+' : ''}${fmt(e.walletDelta)} ج</span></div>
+    <div class="flex justify-between"><span>فلوس الجيب (الكاش الشخصي):</span><span class="text-emerald-400" dir="ltr">${e.cashDelta >= 0 ? '+' : ''}${fmt(e.cashDelta)} ج</span></div>
+    ${onlineLine}
+  `;
+}
+
+function saveOrder() {
+  const expected = Number(orderForm.expected);
+  const collected = Number(orderForm.collected);
+  const paid = orderForm.type === 'non_partner' ? Number(orderForm.paidToRestaurant) : 0;
+  if (isNaN(expected) || expected <= 0 || isNaN(collected) || collected < 0 || (orderForm.type === 'non_partner' && (isNaN(paid) || paid < 0))) {
+    showToast('برجاء إدخال مبالغ صحيحة', '⚠️');
+    return;
+  }
+  const record = {
+    id: editingItem ? editingItem.id : uid(),
+    type: orderForm.type,
+    paymentMethod: orderForm.paymentMethod,
+    paidToRestaurant: paid,
+    expected,
+    collected,
+    tip: collected - expected,
+    orderCode: (orderForm.orderCode || '').trim(),
+    date: orderForm.date || todayISO(),
+    createdAt: new Date().toISOString()
+  };
+  if (editingItem) {
+    const idx = state.orders.findIndex(o => o.id === editingItem.id);
+    if (idx !== -1) state.orders[idx] = record;
+    editingItem = null;
+    showToast('تم تعديل الأوردر وتحديث الأرصدة');
+  } else {
+    state.orders.push(record);
+    showToast('تم تسجيل الأوردر بنجاح');
+  }
+  saveState();
+  goTalabat('home');
+}
+
+function editOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  editingItem = { kind: 'order', id };
+  orderForm = { type: o.type, paymentMethod: o.paymentMethod || 'cash', paidToRestaurant: o.paidToRestaurant || '', expected: o.expected, collected: o.collected, orderCode: o.orderCode || '', date: o.date };
+  talabatSubView = 'add_order';
+  render();
+}
+
+function deleteOrder(id) {
+  askConfirm('حذف الأوردر', 'هل أنت متأكد من حذف هذا الأوردر؟ سيتم إعادة حساب جميع الأرصدة تلقائيًا.', () => {
+    state.orders = state.orders.filter(x => x.id !== id);
+    saveState();
+    showToast('تم حذف الأوردر');
+    render();
+  });
+}
+
+// ==================== WALLET, PAYOUT, SETTLEMENT & MONTHLY RESET ====================
+function renderTalabatWallet(b) {
+  const ws = getWalletStatus(b.talabatWallet);
+  const prevBal = getPreviousMonthBalance();
+  const isFirst = new Date().getDate() === 1;
+
+  const ledger = [];
+  state.orders.forEach(o => {
+    const e = calcOrderEffects(o);
+    ledger.push({ date: o.date, createdAt: o.createdAt || '', label: o.type === 'partner' ? 'أوردر شريك' : 'أوردر غير شريك', code: o.orderCode, delta: e.walletDelta });
+  });
+  state.payouts.forEach(p => ledger.push({ date: p.date, createdAt: p.createdAt || '', label: 'قبض أسبوعي', code: '', delta: -(Number(p.amount) || 0) }));
+  state.deposits.forEach(d => ledger.push({ date: d.date, createdAt: d.createdAt || '', label: `توريد (${methodLabel(d.paymentMethod)})`, code: '', delta: -(Number(d.amount) || 0) }));
+  state.resets.forEach(r => ledger.push({ date: r.date, createdAt: r.createdAt || '', label: 'تصفير المحفظة الشهري', code: '', delta: -(Number(r.amount) || 0) }));
+  ledger.sort((a, z) => (a.date + a.createdAt).localeCompare(z.date + z.createdAt));
+
+  let running = 0;
+  const ledgerWithBal = ledger.map(item => { running += item.delta; return { ...item, after: running }; }).reverse();
+
+  return `
+    <div class="rounded-3xl p-5 border-2 ${ws.bg} text-center">
+      <div class="text-xs font-bold text-slate-500">رصيد محفظة طلبات الحالي</div>
+      <div class="text-4xl font-black my-2 ${ws.cls}" dir="ltr">${ws.prefix}${fmt(b.talabatWallet)} ج</div>
+      <div class="text-sm font-extrabold ${ws.cls}">${ws.label}</div>
+      <div class="text-[11px] text-slate-500 mt-2">الموجب (+) = عليك للشركة • السالب (-) = ليك عند الشركة</div>
+    </div>
+
+    <div class="bg-gradient-to-l from-[#0a3622] to-[#0f5132] text-white rounded-3xl p-4 shadow-md flex items-center justify-between">
+      <div>
+        <div class="text-xs text-emerald-100 font-bold">فلوس الجيب (مرتبط بالكاش الشخصي)</div>
+        <div class="text-[10px] text-emerald-200/80 mt-0.5">يتحدث تلقائيًا مع الكاش في الحساب الشخصي</div>
+      </div>
+      <div class="text-2xl font-black shrink-0">${fmt(b.cash)} ج</div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-emerald-200 space-y-3">
+      <h3 class="font-extrabold text-sm text-[#0f5132]">💸 تسجيل القبض الأسبوعي</h3>
+      <p class="text-[11px] text-slate-500">يُخصم من <strong>محفظة طلبات فقط</strong>، ولا يُضاف إلى الحساب الشخصي أو الجيب.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="w-pay-amt" type="number" step="any" inputmode="decimal" placeholder="مبلغ القبض" class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-black text-sm outline-none" />
+        <input id="w-pay-date" type="date" value="${todayISO()}" class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-xs outline-none" />
+      </div>
+      <button onclick="savePayoutFromWallet()" class="w-full py-3 rounded-xl bg-[#0f5132] text-white font-extrabold text-sm active:scale-[0.98]">تسجيل القبض في المحفظة</button>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <h3 class="font-extrabold text-sm text-slate-800">🏦 توريد للشركة (سداد المحفظة)</h3>
+      <p class="text-[11px] text-slate-500">يخصم المبلغ من محفظة طلبات ومن الوسيلة التي دفعت بها من حسابك الشخصي.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="dep-amt" type="number" step="any" inputmode="decimal" placeholder="المبلغ" class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-black text-sm outline-none" />
+        <input id="dep-date" type="date" value="${todayISO()}" class="p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-xs outline-none" />
+      </div>
+      <select id="dep-method" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none">
+        <option value="cash">كاش (من الجيب)</option>
+        <option value="vodafone">فودافون كاش</option>
+        <option value="instapay">إنستا باي</option>
+      </select>
+      <button onclick="saveDeposit()" class="w-full py-3 rounded-xl bg-orange-600 text-white font-extrabold text-sm active:scale-[0.98]">تسجيل توريد للشركة</button>
+    </div>
+
+    <div class="bg-amber-50 rounded-3xl p-4 border border-amber-200 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm text-amber-900">🔄 تصفير المحفظة الشهري</h3>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isFirst ? 'bg-amber-600 text-white' : 'bg-amber-200 text-amber-900'}">${isFirst ? 'متاح اليوم' : 'يوم 1 من الشهر'}</span>
+      </div>
+      <p class="text-xs text-amber-800 leading-relaxed">
+        يخصم رصيد الشهر القديم فقط ويترك عمليات الشهر الجديد كما هي.
+        <br/>رصيد الشهر السابق المعلّق: <strong dir="ltr">${fmt(prevBal)} ج</strong>
+      </p>
+      <button onclick="resetPreviousMonthWallet(${prevBal})" class="w-full py-2.5 rounded-xl bg-amber-600 text-white font-extrabold text-xs disabled:opacity-40" ${prevBal === 0 ? 'disabled' : ''}>تصفير رصيد الشهر القديم (${fmt(prevBal)} ج)</button>
+    </div>
+
+    <div>
+      <h3 class="font-extrabold text-sm text-slate-700 mb-2 px-1">سجل حركة المحفظة</h3>
+      <div class="space-y-2">
+        ${ledgerWithBal.length ? ledgerWithBal.map(item => `
+          <div class="bg-white rounded-2xl p-3 border border-slate-100 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-extrabold text-slate-800">${item.label} ${item.code ? `<span class="text-slate-400">#${item.code}</span>` : ''}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${item.date}</div>
+            </div>
+            <div class="text-left" dir="ltr">
+              <div class="font-black ${item.delta >= 0 ? 'text-orange-600' : 'text-emerald-700'}">${item.delta >= 0 ? '+' : ''}${fmt(item.delta)} ج</div>
+              <div class="text-[10px] text-slate-400">بعد العملية: ${fmt(item.after)}</div>
+            </div>
+          </div>
+        `).join('') : `<div class="bg-white rounded-2xl p-5 text-center text-slate-400 text-xs">لا توجد حركات حتى الآن.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function savePayoutFromWallet() {
+  const amt = Number(document.getElementById('w-pay-amt').value);
+  const date = document.getElementById('w-pay-date').value || todayISO();
+  if (!amt || amt <= 0) { showToast('أدخل مبلغ قبض صحيح', '⚠️'); return; }
+  state.payouts.push({ id: uid(), amount: amt, date, createdAt: new Date().toISOString() });
+  saveState();
+  showToast('تم خصم القبض من محفظة طلبات فقط');
+  render();
+}
+
+function saveDeposit() {
+  const amt = Number(document.getElementById('dep-amt').value);
+  const method = document.getElementById('dep-method').value;
+  const date = document.getElementById('dep-date').value || todayISO();
+  if (!amt || amt <= 0) { showToast('أدخل مبلغًا صحيحًا', '⚠️'); return; }
+  state.deposits.push({ id: uid(), amount: amt, paymentMethod: method, date, createdAt: new Date().toISOString() });
+  saveState();
+  showToast('تم تسجيل التوريد وخصمه من المحفظة و' + methodLabel(method));
+  render();
+}
+
+function resetPreviousMonthWallet(prevBal) {
+  if (prevBal === 0) return;
+  askConfirm('تصفير المحفظة', `سيتم تسوية وخصم رصيد الشهر القديم (${fmt(prevBal)} ج) مع الاحتفاظ بكل عمليات الشهر الجديد كما هي.`, () => {
+    state.resets.push({ id: uid(), amount: prevBal, monthKey: todayMonthISO(), date: todayISO(), createdAt: new Date().toISOString() });
+    saveState();
+    showToast('تم تصفير رصيد الشهر القديم بنجاح');
+    render();
+  });
+}
+
+// ==================== WEEKLY PAYOUT PAGE ====================
+function renderTalabatPayout(b) {
+  const ws = getWalletStatus(b.talabatWallet);
+  const sorted = [...state.payouts].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  const latestPayoutId = getLatestEntryId(state.payouts);
+  return `
+    <div class="rounded-3xl p-4 border-2 ${ws.bg} text-center">
+      <div class="text-xs font-bold text-slate-500">محفظة طلبات الحالية</div>
+      <div class="text-3xl font-black my-1 ${ws.cls}" dir="ltr">${ws.prefix}${fmt(b.talabatWallet)} ج</div>
+      <div class="text-xs font-extrabold ${ws.cls}">${ws.label}</div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <h3 class="font-extrabold text-sm text-slate-800">${editingItem && editingItem.kind === 'payout' ? 'تعديل آخر قبض أسبوعي' : 'تسجيل قبض أسبوعي'}</h3>
+      <p class="text-[11px] text-slate-500">يُخصم من محفظة طلبات فقط، ولا يؤثر على فلوس الجيب أو الحساب الشخصي.</p>
+      <input id="pay-amt" type="number" step="any" inputmode="decimal" value="${editingItem && editingItem.kind === 'payout' ? editingItem.amount : ''}" placeholder="مبلغ القبض" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none" />
+      <input id="pay-date" type="date" value="${editingItem && editingItem.kind === 'payout' ? editingItem.date : todayISO()}" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <div class="flex gap-2">
+        <button onclick="savePayout()" class="flex-1 py-3.5 rounded-2xl bg-[#0f5132] text-white font-black text-sm shadow-md">${editingItem && editingItem.kind === 'payout' ? 'حفظ التعديل' : 'إضافة القبض'}</button>
+        ${editingItem && editingItem.kind === 'payout' ? `<button onclick="editingItem=null; render();" class="px-4 py-3.5 rounded-2xl bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>` : ''}
+      </div>
+    </div>
+
+    <div>
+      <h3 class="font-extrabold text-sm text-slate-700 mb-2 px-1">سجل القبوضات السابقة</h3>
+      <div class="space-y-2">
+        ${sorted.length ? sorted.map(p => {
+          const isLatest = p.id === latestPayoutId;
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border ${isLatest ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-100'} flex items-center justify-between">
+              <div>
+                <div class="font-black text-slate-800">${fmt(p.amount)} ج ${isLatest ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold mr-1">آخر قبض</span>` : ''}</div>
+                <div class="text-[11px] text-slate-400">${p.date}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${isLatest ? `<button onclick="startEditPayout('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">✏️ تعديل</button>` : ''}
+                <button onclick="deletePayout('${p.id}')" class="p-2 rounded-xl bg-red-50 text-red-600 text-xs font-bold">حذف</button>
+              </div>
+            </div>
+          `;
+        }).join('') : `<div class="bg-white rounded-2xl p-5 text-center text-slate-400 text-xs">لم يتم تسجيل قبض حتى الآن.</div>`}
+      </div>
+    </div>
+  `;
+}
+
+function startEditPayout(id) {
+  const p = state.payouts.find(x => x.id === id);
+  if (!p) return;
+  editingItem = { kind: 'payout', id: p.id, amount: p.amount, date: p.date };
+  render();
+}
+
+function savePayout() {
+  const amt = Number(document.getElementById('pay-amt').value);
+  const date = document.getElementById('pay-date').value || todayISO();
+  if (!amt || amt <= 0) { showToast('أدخل مبلغ قبض صحيح', '⚠️'); return; }
+  if (editingItem && editingItem.kind === 'payout') {
+    const idx = state.payouts.findIndex(p => p.id === editingItem.id);
+    if (idx !== -1) state.payouts[idx] = { ...state.payouts[idx], amount: amt, date };
+    editingItem = null;
+    showToast('تم تعديل آخر قبض وتحديث المحفظة');
+  } else {
+    state.payouts.push({ id: uid(), amount: amt, date, createdAt: new Date().toISOString() });
+    showToast('تم تسجيل القبض وخصمه من محفظة طلبات فقط');
+  }
+  saveState();
+  render();
+}
+
+function deletePayout(id) {
+  askConfirm('حذف القبض', 'هل تريد حذف عملية القبض هذه؟', () => {
+    state.payouts = state.payouts.filter(p => p.id !== id);
+    saveState();
+    showToast('تم الحذف');
+    render();
+  });
+}
+
+// ==================== TALABAT EXPENSES ====================
+function renderTalabatExpenses(b) {
+  const f = expenseForm;
+  const totalWork = state.workExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const sorted = [...state.workExpenses].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  const latestExpId = getLatestEntryId(state.workExpenses);
+  const people = getAllPeopleNames();
+
+  return `
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-100 text-center">
+        <div class="text-[11px] font-bold text-slate-500">إجمالي مصاريف طلبات</div>
+        <div class="text-xl font-black text-orange-600 mt-1">${fmt(totalWork)} ج</div>
+      </div>
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-100 text-center">
+        <div class="text-[11px] font-bold text-slate-500">صافي فلوس الجيب (كاش)</div>
+        <div class="text-xl font-black text-[#0f5132] mt-1">${fmt(b.cash)} ج</div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="expenseForm.categoryType='essential'; expenseForm.name=ESSENTIAL_PRESETS[0]; render();" class="py-2.5 rounded-xl font-extrabold text-sm border-2 ${f.categoryType === 'essential' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-500'}">ضروري</button>
+        <button type="button" onclick="expenseForm.categoryType='entertainment'; expenseForm.name=''; render();" class="py-2.5 rounded-xl font-extrabold text-sm border-2 ${f.categoryType === 'entertainment' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-500'}">ترفيهي</button>
+      </div>
+
+      ${f.categoryType === 'essential' ? `
+        <div class="grid grid-cols-2 gap-2">
+          ${ESSENTIAL_PRESETS.map(p => `
+            <button type="button" onclick="expenseForm.name='${p}'; render();" class="py-2.5 rounded-xl font-bold text-xs border-2 ${f.name === p ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-600'}">${p}</button>
+          `).join('')}
+        </div>
+        ${f.name === 'سداد الدين' ? `
+          <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200 space-y-1.5">
+            <label class="block text-[11px] font-bold text-rose-800">اختر الشخص أو اكتب اسمه (ليتخصم من حسابه تلقائيًا):</label>
+            <input type="text" list="people-list" value="${f.personName || ''}" oninput="expenseForm.personName=this.value" placeholder="اسم الشخص (اختياري)" class="w-full p-2.5 rounded-xl bg-white border border-rose-200 font-bold text-sm outline-none" />
+            <datalist id="people-list">${people.map(p => `<option value="${p}"></option>`).join('')}</datalist>
+          </div>
+        ` : ''}
+      ` : `
+        <input type="text" value="${f.name}" oninput="expenseForm.name=this.value" placeholder="اكتب اسم المصروف الترفيهي..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      `}
+
+      <input type="number" step="any" inputmode="decimal" value="${f.amount}" oninput="expenseForm.amount=this.value" placeholder="المبلغ بالجنيه" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none" />
+      <input type="date" value="${f.date}" onchange="expenseForm.date=this.value" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <p class="text-[11px] text-slate-500">يُخصم من الكاش (فلوس الجيب) مرة واحدة ويظهر في التقرير الشخصي كمصروف طلبات.</p>
+      <div class="flex gap-2">
+        <button onclick="saveWorkExpense()" class="flex-1 py-3.5 rounded-2xl bg-orange-600 text-white font-black text-sm shadow-md">${editingItem && editingItem.kind === 'wexp' ? 'حفظ تعديل المصروف' : 'حفظ المصروف'}</button>
+        ${editingItem && editingItem.kind === 'wexp' ? `<button onclick="editingItem=null; expenseForm.amount=''; render();" class="px-4 py-3.5 rounded-2xl bg-slate-200 text-slate-700 font-bold text-sm">إلغاء</button>` : ''}
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      ${sorted.map(w => {
+        const isLatest = w.id === latestExpId;
+        return `
+          <div class="bg-white rounded-2xl p-3 border ${isLatest ? 'border-orange-300 ring-1 ring-orange-200' : 'border-slate-100'} flex items-center justify-between text-sm">
+            <div>
+              <div class="font-extrabold text-slate-800">${w.name} ${w.personName ? `<span class="text-xs text-rose-600">(${w.personName})</span>` : ''} <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">${w.categoryType === 'essential' ? 'ضروري' : 'ترفيهي'}</span></div>
+              <div class="text-[10px] text-slate-400">${w.date}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-red-600">-${fmt(w.amount)} ج</span>
+              ${isLatest ? `<button onclick="startEditWorkExpense('${w.id}')" class="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 text-[11px] font-bold">✏️ تعديل</button>` : ''}
+              <button onclick="deleteWorkExpense('${w.id}')" class="p-1.5 rounded-lg bg-slate-100 text-xs">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function startEditWorkExpense(id) {
+  const w = state.workExpenses.find(x => x.id === id);
+  if (!w) return;
+  editingItem = { kind: 'wexp', id };
+  expenseForm = { categoryType: w.categoryType, name: w.name, amount: w.amount, paymentMethod: 'cash', date: w.date, personName: w.personName || '' };
+  render();
+}
+
+function saveWorkExpense() {
+  const amt = Number(expenseForm.amount);
+  const name = (expenseForm.name || '').trim();
+  const personName = name === 'سداد الدين' ? (expenseForm.personName || '').trim() : '';
+  if (!name || !amt || amt <= 0) { showToast('أدخل الاسم والمبلغ بشكل صحيح', '⚠️'); return; }
+  if (editingItem && editingItem.kind === 'wexp') {
+    const idx = state.workExpenses.findIndex(x => x.id === editingItem.id);
+    if (idx !== -1) state.workExpenses[idx] = { ...state.workExpenses[idx], categoryType: expenseForm.categoryType, name, amount: amt, personName, date: expenseForm.date || todayISO() };
+    editingItem = null;
+    showToast('تم تعديل المصروف وتحديث الأرصدة');
+  } else {
+    state.workExpenses.push({ id: uid(), categoryType: expenseForm.categoryType, name, amount: amt, personName, date: expenseForm.date || todayISO(), createdAt: new Date().toISOString() });
+    showToast('تم حفظ مصروف الشغل');
+  }
+  saveState();
+  expenseForm.amount = '';
+  expenseForm.personName = '';
+  if (expenseForm.categoryType === 'entertainment') expenseForm.name = '';
+  render();
+}
+
+function deleteWorkExpense(id) {
+  askConfirm('حذف المصروف', 'سيتم حذف المصروف وإرجاع المبلغ لفلوس الجيب (الكاش).', () => {
+    state.workExpenses = state.workExpenses.filter(x => x.id !== id);
+    saveState();
+    showToast('تم الحذف');
+    render();
+  });
+}
+
+// ==================== TALABAT REPORT ====================
+function renderTalabatReport() {
+  const filterFn = item => reportMode === 'daily' ? (item.date === reportDate) : ((item.date || '').slice(0, 7) === reportMonth);
+  const orders = state.orders.filter(filterFn);
+  const exps = state.workExpenses.filter(filterFn);
+  const payouts = state.payouts.filter(filterFn);
+  const deposits = state.deposits.filter(filterFn);
+
+  let totalCollected = 0, totalExpected = 0, totalTips = 0, totalPaidRest = 0;
+  orders.forEach(o => {
+    const e = calcOrderEffects(o);
+    totalCollected += e.collected;
+    totalExpected += e.expected;
+    totalTips += e.tip;
+    totalPaidRest += e.paid;
+  });
+  const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const totalPayout = payouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const totalDep = deposits.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+
+  return `
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="reportMode='daily'; render();" class="py-2 rounded-xl font-bold text-xs border-2 ${reportMode === 'daily' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-500'}">يومي</button>
+        <button onclick="reportMode='monthly'; render();" class="py-2 rounded-xl font-bold text-xs border-2 ${reportMode === 'monthly' ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-500'}">شهري</button>
+      </div>
+      ${reportMode === 'daily'
+        ? `<input type="date" value="${reportDate}" onchange="reportDate=this.value; render();" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />`
+        : `<input type="month" value="${reportMonth}" onchange="reportMonth=this.value; render();" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />`
+      }
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 text-center">
+        <div class="text-[11px] font-bold text-slate-500">عدد الأوردرات</div>
+        <div class="text-2xl font-black text-slate-800 mt-1">${orders.length}</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 text-center">
+        <div class="text-[11px] font-bold text-slate-500">إجمالي الإكراميات</div>
+        <div class="text-2xl font-black text-amber-600 mt-1">${fmt(totalTips)} ج</div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 text-center">
+        <div class="text-[11px] font-bold text-slate-500">المحصّل من العملاء</div>
+        <div class="text-xl font-black text-emerald-700 mt-1">${fmt(totalCollected)} ج</div>
+      </div>
+      <button onclick="reportDetailTab = (reportDetailTab === 'work_exp' ? '' : 'work_exp'); selectedExpenseGroup=''; render();" class="bg-white p-4 rounded-2xl border-2 ${reportDetailTab === 'work_exp' ? 'border-red-500 bg-red-50/40' : 'border-slate-100'} text-center active:scale-[0.97] transition">
+        <div class="text-[11px] font-bold text-slate-500">مصاريف طلبات (اضغط للتفاصيل)</div>
+        <div class="text-xl font-black text-red-600 mt-1">${fmt(totalExp)} ج</div>
+      </button>
+    </div>
+
+    ${reportDetailTab === 'work_exp' ? renderGroupedExpensesCard(exps, 'تفاصيل مصاريف طلبات', 'orange') : ''}
+
+    <div class="bg-white rounded-3xl p-4 border border-slate-100 space-y-2 text-xs font-bold">
+      <div class="flex justify-between"><span>المدفوع للمطاعم (غير شريك):</span><span>${fmt(totalPaidRest)} ج</span></div>
+      <div class="flex justify-between"><span>المطلوب حسب التطبيق:</span><span>${fmt(totalExpected)} ج</span></div>
+      <div class="flex justify-between text-emerald-700"><span>القبض الأسبوعي:</span><span>${fmt(totalPayout)} ج</span></div>
+      <div class="flex justify-between text-orange-600"><span>التوريدات للشركة:</span><span>${fmt(totalDep)} ج</span></div>
+    </div>
+  `;
+}
+
+// ==================== 3. PERSONAL WALLET ACCOUNT ====================
+function renderPersonalShell() {
+  const b = computeBalances();
+  let body = '';
+  if (personalSubView === 'home') body = renderPersonalHome(b);
+  else if (personalSubView === 'add_money') body = renderPersonalAddMoney();
+  else if (personalSubView === 'add_expense') body = renderPersonalAddExpense();
+  else if (personalSubView === 'lending') body = renderPersonalLending(b);
+  else if (personalSubView === 'debts') body = renderPersonalDebts(b);
+  else if (personalSubView === 'people') body = renderPeopleDirectory(b);
+  else if (personalSubView === 'person_detail') body = renderPersonDetail(selectedPerson);
+  else if (personalSubView === 'report') body = renderPersonalReport();
+
+  const titles = {
+    home: 'الحساب الشخصي',
+    add_money: 'إضافة أموال',
+    add_expense: 'مصروف شخصي',
+    lending: 'تسليف شخص (مستقل)',
+    debts: 'الاستلاف / الديون (مستقل)',
+    people: 'الأشخاص والسلف والديون',
+    person_detail: selectedPerson || 'تفاصيل الشخص',
+    report: 'التقرير الشخصي'
+  };
+
+  return `
+    <div class="flex flex-col min-h-screen pb-28 bg-slate-50 fade-in">
+      <header class="bg-gradient-to-l from-[#0a3622] to-[#0f5132] text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-md sticky top-0 z-30">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            ${personalSubView !== 'home' ? `<button onclick="goPersonal('${personalSubView === 'person_detail' ? 'people' : 'home'}')" class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-bold text-lg">→</button>` : `<div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-xl">💼</div>`}
+            <div>
+              <h1 class="text-lg font-black leading-none">${titles[personalSubView]}</h1>
+              <p class="text-[11px] text-emerald-100 mt-1">أموالك الفعلية: <strong class="text-white">${fmt(b.personalTotal)} ج</strong></p>
+            </div>
+          </div>
+          <button onclick="openSettings()" class="p-2 rounded-xl bg-white/20 hover:bg-white/30">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="p-4 flex-1 space-y-4">${body}</div>
+    </div>
+  `;
+}
+
+function renderPersonalHome(b) {
+  return `
+    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-3">
+      <div class="text-center">
+        <div class="text-xs font-bold text-slate-500">إجمالي أموالك الفعلية (منفصل عن السلف والديون)</div>
+        <div class="text-4xl font-black text-[#0f5132] my-1">${fmt(b.personalTotal)} ج</div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+        <div class="bg-emerald-50 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-emerald-700">كاش (الجيب)</div>
+          <div class="font-black text-sm text-emerald-900 mt-0.5">${fmt(b.cash)} ج</div>
+        </div>
+        <div class="bg-red-50 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-red-700">فودافون كاش</div>
+          <div class="font-black text-sm text-red-900 mt-0.5">${fmt(b.vodafone)} ج</div>
+        </div>
+        <div class="bg-sky-50 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-sky-700">إنستا باي</div>
+          <div class="font-black text-sm text-sky-900 mt-0.5">${fmt(b.instapay)} ج</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="goPersonal('add_money')" class="bg-[#0f5132] text-white p-4 rounded-2xl shadow-md flex flex-col items-center gap-1.5 active:scale-[0.97]">
+        <span class="text-2xl">➕</span>
+        <span class="font-extrabold text-sm">إضافة أموال</span>
+      </button>
+      <button onclick="goPersonal('add_expense')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97]">
+        <span class="text-2xl">💸</span>
+        <span class="font-extrabold text-sm text-slate-800">مصروف شخصي</span>
+      </button>
+      <button onclick="goPersonal('lending')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97]">
+        <span class="text-2xl">🤝</span>
+        <span class="font-extrabold text-sm text-slate-800">سلفت شخص</span>
+      </button>
+      <button onclick="goPersonal('debts')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97]">
+        <span class="text-2xl">📝</span>
+        <span class="font-extrabold text-sm text-slate-800">استلفت / ديون</span>
+      </button>
+      <button onclick="goPersonal('people')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97]">
+        <span class="text-2xl">👥</span>
+        <span class="font-extrabold text-sm text-slate-800">الأشخاص</span>
+      </button>
+      <button onclick="goPersonal('report')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center gap-1.5 active:scale-[0.97]">
+        <span class="text-2xl">📊</span>
+        <span class="font-extrabold text-sm text-slate-800">التقرير</span>
+      </button>
+    </div>
+  `;
+}
+
+function renderPersonalAddMoney() {
+  const sorted = [...state.personalAdditions].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  return `
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <h3 class="font-extrabold text-sm text-slate-800">إضافة رصيد للحساب الشخصي</h3>
+      <input id="pm-amt" type="number" step="any" inputmode="decimal" placeholder="المبلغ" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none" />
+      <select id="pm-method" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none">
+        <option value="cash">كاش (الجيب)</option>
+        <option value="vodafone">فودافون كاش</option>
+        <option value="instapay">إنستا باي</option>
+      </select>
+      <input id="pm-note" type="text" placeholder="المصدر أو ملاحظة (اختياري)" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <input id="pm-date" type="date" value="${todayISO()}" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <button onclick="savePersonalAddition()" class="w-full py-3.5 rounded-2xl bg-[#0f5132] text-white font-black text-sm shadow-md">حفظ الإضافة</button>
+    </div>
+    <div class="space-y-2">
+      ${sorted.map(a => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-extrabold text-slate-800">${a.note || 'إضافة رصيد'} <span class="text-slate-400">(${methodLabel(a.paymentMethod)})</span></div>
+            <div class="text-[10px] text-slate-400">${a.date}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-emerald-700">+${fmt(a.amount)} ج</span>
+            <button onclick="deletePersonalAddition('${a.id}')" class="p-1.5 rounded-lg bg-slate-100">🗑️</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function savePersonalAddition() {
+  const amt = Number(document.getElementById('pm-amt').value);
+  const method = document.getElementById('pm-method').value;
+  const note = (document.getElementById('pm-note').value || '').trim();
+  const date = document.getElementById('pm-date').value || todayISO();
+  if (!amt || amt <= 0) { showToast('أدخل مبلغًا صحيحًا', '⚠️'); return; }
+  state.personalAdditions.push({ id: uid(), amount: amt, paymentMethod: method, note, date, createdAt: new Date().toISOString() });
+  saveState();
+  showToast('تمت إضافة المبلغ بنجاح');
+  render();
+}
+
+function deletePersonalAddition(id) {
+  askConfirm('حذف الإضافة', 'هل تريد حذف هذا المبلغ؟', () => {
+    state.personalAdditions = state.personalAdditions.filter(x => x.id !== id);
+    saveState();
+    render();
+  });
+}
+
+function renderPersonalAddExpense() {
+  const f = expenseForm;
+  const sorted = [...state.personalExpenses].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  const people = getAllPeopleNames();
+  return `
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="expenseForm.categoryType='essential'; expenseForm.name=ESSENTIAL_PRESETS[0]; render();" class="py-2.5 rounded-xl font-extrabold text-sm border-2 ${f.categoryType === 'essential' ? 'border-[#0f5132] bg-emerald-50 text-[#0f5132]' : 'border-slate-200 text-slate-500'}">ضروري</button>
+        <button type="button" onclick="expenseForm.categoryType='entertainment'; expenseForm.name=''; render();" class="py-2.5 rounded-xl font-extrabold text-sm border-2 ${f.categoryType === 'entertainment' ? 'border-[#0f5132] bg-emerald-50 text-[#0f5132]' : 'border-slate-200 text-slate-500'}">ترفيهي</button>
+      </div>
+      ${f.categoryType === 'essential' ? `
+        <div class="grid grid-cols-2 gap-2">
+          ${ESSENTIAL_PRESETS.map(p => `
+            <button type="button" onclick="expenseForm.name='${p}'; render();" class="py-2.5 rounded-xl font-bold text-xs border-2 ${f.name === p ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 text-slate-600'}">${p}</button>
+          `).join('')}
+        </div>
+        ${f.name === 'سداد الدين' ? `
+          <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200 space-y-1.5">
+            <label class="block text-[11px] font-bold text-rose-800">اختر الشخص أو اكتب اسمه:</label>
+            <input type="text" list="p-people-list" value="${f.personName || ''}" oninput="expenseForm.personName=this.value" placeholder="اسم الشخص" class="w-full p-2.5 rounded-xl bg-white border border-rose-200 font-bold text-sm outline-none" />
+            <datalist id="p-people-list">${people.map(p => `<option value="${p}"></option>`).join('')}</datalist>
+          </div>
+        ` : ''}
+      ` : `
+        <input type="text" value="${f.name}" oninput="expenseForm.name=this.value" placeholder="اسم المصروف الترفيهي..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      `}
+      <input type="number" step="any" inputmode="decimal" value="${f.amount}" oninput="expenseForm.amount=this.value" placeholder="المبلغ" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none" />
+      <select onchange="expenseForm.paymentMethod=this.value" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none">
+        <option value="cash" ${f.paymentMethod === 'cash' ? 'selected' : ''}>كاش (الجيب)</option>
+        <option value="vodafone" ${f.paymentMethod === 'vodafone' ? 'selected' : ''}>فودافون كاش</option>
+        <option value="instapay" ${f.paymentMethod === 'instapay' ? 'selected' : ''}>إنستا باي</option>
+      </select>
+      <input type="date" value="${f.date}" onchange="expenseForm.date=this.value" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <button onclick="savePersonalExpense()" class="w-full py-3.5 rounded-2xl bg-[#0f5132] text-white font-black text-sm shadow-md">حفظ المصروف</button>
+    </div>
+    <div class="space-y-2">
+      ${sorted.map(e => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-100 flex items-center justify-between text-xs">
+          <div>
+            <div class="font-extrabold text-slate-800">${e.name} ${e.personName ? `(${e.personName})` : ''} <span class="text-slate-400">• ${methodLabel(e.paymentMethod)}</span></div>
+            <div class="text-[10px] text-slate-400">${e.date}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-red-600">-${fmt(e.amount)} ج</span>
+            <button onclick="deletePersonalExpense('${e.id}')" class="p-1.5 rounded-lg bg-slate-100">🗑️</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function savePersonalExpense() {
+  const amt = Number(expenseForm.amount);
+  const name = (expenseForm.name || '').trim();
+  const personName = name === 'سداد الدين' ? (expenseForm.personName || '').trim() : '';
+  if (!name || !amt || amt <= 0) { showToast('أدخل الاسم والمبلغ', '⚠️'); return; }
+  state.personalExpenses.push({ id: uid(), categoryType: expenseForm.categoryType, name, amount: amt, paymentMethod: expenseForm.paymentMethod, personName, date: expenseForm.date || todayISO(), createdAt: new Date().toISOString() });
+  saveState();
+  showToast('تم حفظ المصروف الشخصي');
+  expenseForm.amount = '';
+  expenseForm.personName = '';
+  render();
+}
+
+function deletePersonalExpense(id) {
+  askConfirm('حذف المصروف', 'هل تريد حذف هذا المصروف؟', () => {
+    state.personalExpenses = state.personalExpenses.filter(x => x.id !== id);
+    saveState();
+    render();
+  });
+}
+
+function renderPersonalLending(b) {
+  const sorted = [...state.lendings].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  return `
+    <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-4 flex items-center justify-between">
+      <div>
+        <div class="text-[11px] font-bold text-emerald-800">المتبقي من السلف (ليك بره)</div>
+        <div class="text-[10px] text-emerald-700/80 mt-0.5">يدعم استرداد جزء من السلفة أو كلها</div>
+      </div>
+      <div class="text-2xl font-black text-emerald-800">${fmt(b.totalLent)} ج</div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <h3 class="font-extrabold text-sm text-slate-800">تسجيل سلفة لشخص</h3>
+      <input type="text" value="${lendingForm.personName}" oninput="lendingForm.personName=this.value" placeholder="اسم الشخص" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <input type="number" step="any" inputmode="decimal" value="${lendingForm.amount}" oninput="lendingForm.amount=this.value" placeholder="المبلغ" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none" />
+      <select onchange="lendingForm.paymentMethod=this.value" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none">
+        <option value="cash" ${lendingForm.paymentMethod === 'cash' ? 'selected' : ''}>كاش</option>
+        <option value="vodafone" ${lendingForm.paymentMethod === 'vodafone' ? 'selected' : ''}>فودافون كاش</option>
+        <option value="instapay" ${lendingForm.paymentMethod === 'instapay' ? 'selected' : ''}>إنستا باي</option>
+      </select>
+      <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+        <input type="checkbox" ${lendingForm.deductFromBalance ? 'checked' : ''} onchange="lendingForm.deductFromBalance=this.checked" class="w-4 h-4 accent-[#0f5132]" />
+        <span class="text-xs font-extrabold text-emerald-900">خصم من رصيدي الحالي (سلفة جديدة الآن)</span>
+      </label>
+      <input type="text" value="${lendingForm.note}" oninput="lendingForm.note=this.value" placeholder="ملاحظة (اختياري)" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <input type="date" value="${lendingForm.date}" onchange="lendingForm.date=this.value" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <button onclick="saveLending()" class="w-full py-3.5 rounded-2xl bg-[#0f5132] text-white font-black text-sm shadow-md">حفظ السلفة</button>
+    </div>
+    <div class="space-y-2">
+      ${sorted.map(l => {
+        const rem = getLendingRemaining(l);
+        const paid = Number(l.paidAmount) || 0;
+        return `
+          <div class="bg-white rounded-2xl p-3 border ${l.returned ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100'} flex items-center justify-between text-xs gap-2">
+            <div>
+              <div class="font-extrabold text-slate-800">${l.personName} ${l.returned ? '<span class="text-emerald-600 font-black">(تم الاسترداد ✅)</span>' : (paid > 0 ? `<span class="text-amber-600 font-bold">(متبقي ${fmt(rem)} ج)</span>` : '')}</div>
+              <div class="text-[10px] text-slate-400">${l.date} • ${methodLabel(l.paymentMethod)} ${paid > 0 ? `• استرديت ${fmt(paid)} من ${fmt(l.amount)} ج` : (l.deductFromBalance ? '• خُصمت من الرصيد' : '• سلفة قديمة')} ${l.note ? '• ' + l.note : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-black text-emerald-700">${fmt(l.returned ? l.amount : rem)} ج</span>
+              ${!l.returned ? `<button onclick="returnLending('${l.id}')" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">${paid > 0 ? 'استرداد جزء' : 'تم الاسترداد'}</button>` : ''}
+              <button onclick="deleteLending('${l.id}')" class="p-1.5 rounded-lg bg-slate-100">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function saveLending() {
+  const amt = Number(lendingForm.amount);
+  const name = (lendingForm.personName || '').trim();
+  if (!name || !amt || amt <= 0) { showToast('أدخل اسم الشخص والمبلغ', '⚠️'); return; }
+  state.lendings.push({
+    id: uid(),
+    personName: name,
+    amount: amt,
+    paidAmount: 0,
+    paymentMethod: lendingForm.paymentMethod,
+    deductFromBalance: !!lendingForm.deductFromBalance,
+    returned: false,
+    note: lendingForm.note || '',
+    date: lendingForm.date || todayISO(),
+    createdAt: new Date().toISOString()
+  });
+  saveState();
+  lendingForm = { personName: '', amount: '', paymentMethod: 'cash', date: todayISO(), note: '', deductFromBalance: false };
+  showToast('تم تسجيل السلفة بنجاح');
+  render();
+}
+
+function returnLending(id) {
+  const l = state.lendings.find(x => x.id === id);
+  if (!l || l.returned) return;
+  const rem = getLendingRemaining(l);
+  askMethodModal('استرداد السلفة', `استلمت كام من ${l.personName} وإزاي؟ تقدر تكتب جزء بس من المتبقي (${fmt(rem)} ج).`, (method, chosenAmt) => {
+    const newPaid = (Number(l.paidAmount) || 0) + chosenAmt;
+    l.paidAmount = Math.min(Number(l.amount) || 0, newPaid);
+    if (l.paidAmount >= (Number(l.amount) || 0)) {
+      l.returned = true;
+      l.returnedDate = todayISO();
+    }
+    state.personalAdditions.push({
+      id: uid(),
+      amount: chosenAmt,
+      paymentMethod: method,
+      note: `استرداد ${l.returned ? 'كامل' : 'جزئي'} سلفة من ${l.personName}`,
+      date: todayISO(),
+      createdAt: new Date().toISOString()
+    });
+    saveState();
+    const msg = l.returned
+      ? `تم استرداد السلفة بالكامل وإضافة ${fmt(chosenAmt)} ج على ${methodLabel(method)}`
+      : `تم استرداد ${fmt(chosenAmt)} ج — متبقي ${fmt(getLendingRemaining(l))} ج`;
+    showToast(msg);
+    render();
+  }, rem);
+}
+
+function deleteLending(id) {
+  askConfirm('حذف السلفة', 'هل تريد حذف هذه السلفة؟', () => {
+    state.lendings = state.lendings.filter(x => x.id !== id);
+    saveState();
+    render();
+  });
+}
+
+function renderPersonalDebts(b) {
+  const sorted = [...state.debts].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+  return `
+    <div class="bg-rose-50 border border-rose-200 rounded-3xl p-4 flex items-center justify-between">
+      <div>
+        <div class="text-[11px] font-bold text-rose-800">المتبقي من الديون عليك</div>
+        <div class="text-[10px] text-rose-700/80 mt-0.5">يدعم سداد جزء من الدين أو المبلغ كله</div>
+      </div>
+      <div class="text-2xl font-black text-rose-700">${fmt(b.totalUnpaidDebts)} ج</div>
+    </div>
+
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <h3 class="font-extrabold text-sm text-slate-800">تسجيل دين عليك (استلفت من شخص)</h3>
+      <input id="db-name" type="text" value="${debtForm.personName}" oninput="debtForm.personName=this.value" placeholder="اسم الشخص" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <input id="db-amt" type="number" step="any" inputmode="decimal" value="${debtForm.amount}" oninput="debtForm.amount=this.value" placeholder="المبلغ" class="w-full p-3.5 rounded-2xl bg-slate-50 border border-slate-200 font-black text-lg outline-none" />
+      <div>
+        <label class="block text-xs font-extrabold text-slate-600 mb-1.5">طريقة الاستلام (هتزيد في رصيدك الشخصي):</label>
+        <div class="grid grid-cols-3 gap-2">
+          ${['cash', 'vodafone', 'instapay'].map(m => `
+            <button type="button" onclick="debtForm.paymentMethod='${m}'; render();" class="py-2.5 rounded-xl font-bold text-xs border-2 transition ${debtForm.paymentMethod === m ? 'border-rose-600 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-500'}">${methodLabel(m)}</button>
+          `).join('')}
+        </div>
+      </div>
+      <label class="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer">
+        <input type="checkbox" ${debtForm.addToBalance ? 'checked' : ''} onchange="debtForm.addToBalance=this.checked" class="w-4 h-4 accent-[#0f5132]" />
+        <span class="text-xs font-extrabold text-emerald-900">إضافة المبلغ لرصيدي الحالي (${methodLabel(debtForm.paymentMethod)})</span>
+      </label>
+      <input id="db-note" type="text" value="${debtForm.note}" oninput="debtForm.note=this.value" placeholder="ملاحظة (اختياري)" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <input id="db-date" type="date" value="${debtForm.date}" onchange="debtForm.date=this.value" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-sm outline-none" />
+      <button onclick="saveDebt()" class="w-full py-3.5 rounded-2xl bg-rose-600 text-white font-black text-sm shadow-md">حفظ الدين</button>
+    </div>
+    <div class="space-y-2">
+      ${sorted.map(d => {
+        const rem = getDebtRemaining(d);
+        const paid = Number(d.paidAmount) || 0;
+        return `
+          <div class="bg-white rounded-2xl p-3 border ${d.repaid ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100'} flex items-center justify-between text-xs gap-2">
+            <div>
+              <div class="font-extrabold text-slate-800">${d.personName} ${d.repaid ? '<span class="text-emerald-600 font-black">(تم السداد ✅)</span>' : (paid > 0 ? `<span class="text-amber-600 font-bold">(متبقي ${fmt(rem)} ج)</span>` : '')}</div>
+              <div class="text-[10px] text-slate-400">${d.date} • ${methodLabel(d.paymentMethod || 'cash')} ${paid > 0 ? `• سددت ${fmt(paid)} من ${fmt(d.amount)} ج` : (d.addToBalance ? '• أُضيف للرصيد' : '• دين قديم')} ${d.note ? '• ' + d.note : ''}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="font-black text-rose-600">${fmt(d.repaid ? d.amount : rem)} ج</span>
+              ${!d.repaid ? `<button onclick="repayDebt('${d.id}')" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">${paid > 0 ? 'سداد جزء' : 'تم السداد'}</button>` : ''}
+              <button onclick="deleteDebt('${d.id}')" class="p-1.5 rounded-lg bg-slate-100">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function saveDebt() {
+  const name = (debtForm.personName || '').trim();
+  const amt = Number(debtForm.amount);
+  const note = (debtForm.note || '').trim();
+  const date = debtForm.date || todayISO();
+  if (!name || !amt || amt <= 0) { showToast('أدخل الاسم والمبلغ', '⚠️'); return; }
+  state.debts.push({
+    id: uid(),
+    personName: name,
+    amount: amt,
+    paidAmount: 0,
+    paymentMethod: debtForm.paymentMethod || 'cash',
+    addToBalance: !!debtForm.addToBalance,
+    note,
+    date,
+    repaid: false,
+    createdAt: new Date().toISOString()
+  });
+  saveState();
+  const msg = debtForm.addToBalance
+    ? `تم تسجيل الدين وإضافة ${fmt(amt)} ج على ${methodLabel(debtForm.paymentMethod)}`
+    : 'تم تسجيل الدين القديم (بدون زيادة الرصيد الحالي)';
+  debtForm = { personName: '', amount: '', paymentMethod: 'cash', date: todayISO(), note: '', addToBalance: true };
+  showToast(msg);
+  render();
+}
+
+function repayDebt(id) {
+  const d = state.debts.find(x => x.id === id);
+  if (!d || d.repaid) return;
+  const rem = getDebtRemaining(d);
+  askMethodModal('سداد الدين', `دفعت كام لـ ${d.personName} ومنين؟ تقدر تسد جزء بس من المتبقي (${fmt(rem)} ج).`, (method, chosenAmt) => {
+    const newPaid = (Number(d.paidAmount) || 0) + chosenAmt;
+    d.paidAmount = Math.min(Number(d.amount) || 0, newPaid);
+    if (d.paidAmount >= (Number(d.amount) || 0)) {
+      d.repaid = true;
+      d.repaidDate = todayISO();
+    }
+    const b = computeBalances();
+    const available = method === 'cash' ? b.cash : (method === 'vodafone' ? b.vodafone : b.instapay);
+    const deductAmount = Math.min(chosenAmt, available);
+    if (deductAmount > 0) {
+      state.personalExpenses.push({
+        id: uid(),
+        categoryType: 'essential',
+        name: 'سداد الدين',
+        amount: deductAmount,
+        paymentMethod: method,
+        personName: d.personName,
+        date: todayISO(),
+        createdAt: new Date().toISOString()
+      });
+    }
+    saveState();
+    const msg = d.repaid
+      ? `تم سداد الدين بالكامل — ورصيد ${methodLabel(method)} لن يقل عن صفر`
+      : `تم سداد ${fmt(chosenAmt)} ج — متبقي عليك ${fmt(getDebtRemaining(d))} ج`;
+    showToast(msg);
+    render();
+  }, rem);
+}
+
+function deleteDebt(id) {
+  askConfirm('حذف الدين', 'هل تريد حذف هذا الدين؟', () => {
+    state.debts = state.debts.filter(x => x.id !== id);
+    saveState();
+    render();
+  });
+}
+
+function renderPeopleDirectory(b) {
+  const people = getAllPeopleNames();
+  return `
+    <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+      <div class="text-xs font-extrabold text-slate-600 text-center">ملخص الفلوس الفعلية والسلف والديون (مستقل)</div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-emerald-50 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-emerald-700">أموالك الفعلية</div>
+          <div class="font-black text-sm text-emerald-900 mt-0.5">${fmt(b.personalTotal)} ج</div>
+        </div>
+        <div class="bg-sky-50 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-sky-700">سلف ليك بره</div>
+          <div class="font-black text-sm text-sky-900 mt-0.5">${fmt(b.totalLent)} ج</div>
+        </div>
+        <div class="bg-rose-50 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-rose-700">ديون عليك</div>
+          <div class="font-black text-sm text-rose-900 mt-0.5">${fmt(b.totalUnpaidDebts)} ج</div>
+        </div>
+      </div>
+    </div>
+
+    ${!people.length ? `
+      <div class="bg-white rounded-3xl p-8 text-center text-slate-400 text-sm">لا توجد حسابات أشخاص مسجلة حتى الآن.</div>
+    ` : `
+      <div class="space-y-2.5">
+        ${people.map(name => {
+          const l = getPersonLedger(name);
+          return `
+            <button onclick="goPersonal('person_detail', '${name.replace(/'/g, "\\'")}')" class="w-full text-right bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between active:scale-[0.98]">
+              <div>
+                <div class="font-black text-slate-800">${l.name}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${l.txs.length} معاملات • اضغط لعرض تاريخ التعاملات</div>
+              </div>
+              <span class="px-3 py-1 rounded-xl text-xs font-extrabold border ${l.statusCls}">${l.statusText}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `}
+  `;
+}
+
+function renderPersonDetail(name) {
+  const l = getPersonLedger(name);
+  return `
+    <div class="bg-white rounded-3xl p-5 border border-slate-100 text-center space-y-2 shadow-sm">
+      <div class="text-xl font-black text-slate-800">${l.name}</div>
+      <div class="inline-block px-4 py-1.5 rounded-xl font-extrabold text-sm border ${l.statusCls}">${l.statusText}</div>
+      <div class="text-[11px] font-bold text-slate-500 pt-1">تاريخ التعاملات الكامل: <strong>${l.txs.length}</strong> معاملات</div>
+    </div>
+
+    <div class="space-y-2.5">
+      <div class="px-1 text-xs font-extrabold text-slate-600">سجل وتاريخ التعاملات (من الأحدث إلى الأقدم)</div>
+      ${l.txs.length ? l.txs.map((t, idx) => `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600">#${l.txs.length - idx}</span>
+              <span class="font-extrabold text-xs text-slate-800">${t.typeLabel}</span>
+            </div>
+            <span class="font-black text-sm text-slate-900 shrink-0">${fmt(t.amount)} ج</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold pt-1 border-t border-slate-50">
+            <span>📅 التاريخ: ${t.date}</span>
+            <span>${methodLabel(t.method)}</span>
+          </div>
+          ${t.note ? `<div class="text-[10px] text-slate-400">ملاحظة: ${t.note}</div>` : ''}
+        </div>
+      `).join('') : `<div class="bg-white rounded-2xl p-6 text-center text-slate-400 text-xs">لا توجد تعاملات مسجلة مع هذا الشخص حتى الآن.</div>`}
+    </div>
+  `;
+}
+
+function renderPersonalReport() {
+  const b = computeBalances();
+  const totalAdd = state.personalAdditions.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+  const totalPExp = state.personalExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const totalWExp = state.workExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+  let detailSection = '';
+  if (reportDetailTab === 'additions') {
+    const sorted = [...state.personalAdditions].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+    detailSection = `
+      <div class="bg-white rounded-3xl p-4 border border-emerald-200 space-y-2.5 fade-in">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-emerald-800">تفاصيل الإضافات (${sorted.length})</h3>
+          <button onclick="reportDetailTab=''; render();" class="text-xs font-bold text-slate-400">إغلاق ✕</button>
+        </div>
+        ${sorted.length ? sorted.map(a => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-extrabold text-slate-800">${a.note || 'إضافة رصيد'}</div>
+              <div class="text-[10px] text-slate-400">${a.date} • ${methodLabel(a.paymentMethod)}</div>
+            </div>
+            <span class="font-black text-emerald-700">+${fmt(a.amount)} ج</span>
+          </div>
+        `).join('') : `<div class="text-center text-xs text-slate-400 py-4">لا توجد إضافات مسجلة.</div>`}
+      </div>
+    `;
+  } else if (reportDetailTab === 'personal_exp') {
+    detailSection = renderGroupedExpensesCard(state.personalExpenses, 'تفاصيل المصاريف الشخصية', 'red');
+  } else if (reportDetailTab === 'work_exp') {
+    detailSection = renderGroupedExpensesCard(state.workExpenses, 'تفاصيل مصاريف طلبات', 'orange');
+  } else if (reportDetailTab === 'lendings') {
+    const sorted = [...state.lendings].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+    detailSection = `
+      <div class="bg-white rounded-3xl p-4 border border-sky-200 space-y-2.5 fade-in">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-sky-800">كل عمليات التسليف (${sorted.length} معاملات)</h3>
+          <button onclick="reportDetailTab=''; render();" class="text-xs font-bold text-slate-400">إغلاق ✕</button>
+        </div>
+        ${sorted.length ? sorted.map((l, idx) => {
+          const rem = getLendingRemaining(l);
+          const paid = Number(l.paidAmount) || 0;
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 border ${l.returned ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'} flex items-center justify-between text-xs">
+              <div>
+                <div class="font-extrabold text-slate-800">معاملة #${sorted.length - idx}: ${l.personName} ${l.returned ? '<span class="text-emerald-600">(تم الاسترداد ✅)</span>' : (paid > 0 ? `<span class="text-amber-600">(متبقي ${fmt(rem)} ج)</span>` : '<span class="text-sky-600">(قائمة)</span>')}</div>
+                <div class="text-[10px] text-slate-400">${l.date} • ${methodLabel(l.paymentMethod)} ${paid > 0 ? `• استرديت ${fmt(paid)} من ${fmt(l.amount)} ج` : (l.deductFromBalance ? '• خُصمت من الرصيد' : '• سلفة قديمة')} ${l.note ? '• ' + l.note : ''}</div>
+              </div>
+              <span class="font-black text-sky-700">${fmt(l.returned ? l.amount : rem)} ج</span>
+            </div>
+          `;
+        }).join('') : `<div class="text-center text-xs text-slate-400 py-4">لا توجد عمليات تسليف مسجلة.</div>`}
+      </div>
+    `;
+  } else if (reportDetailTab === 'debts') {
+    const sorted = [...state.debts].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+    detailSection = `
+      <div class="bg-white rounded-3xl p-4 border border-rose-200 space-y-2.5 fade-in">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-sm text-rose-800">كل عمليات الاستلاف / الديون (${sorted.length} معاملات)</h3>
+          <button onclick="reportDetailTab=''; render();" class="text-xs font-bold text-slate-400">إغلاق ✕</button>
+        </div>
+        ${sorted.length ? sorted.map((d, idx) => {
+          const rem = getDebtRemaining(d);
+          const paid = Number(d.paidAmount) || 0;
+          return `
+            <div class="p-3 rounded-2xl bg-slate-50 border ${d.repaid ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100'} flex items-center justify-between text-xs">
+              <div>
+                <div class="font-extrabold text-slate-800">معاملة #${sorted.length - idx}: ${d.personName} ${d.repaid ? '<span class="text-emerald-600">(تم السداد ✅)</span>' : (paid > 0 ? `<span class="text-amber-600">(متبقي ${fmt(rem)} ج)</span>` : '<span class="text-rose-600">(غير مسدد)</span>')}</div>
+                <div class="text-[10px] text-slate-400">${d.date} • ${methodLabel(d.paymentMethod || 'cash')} ${paid > 0 ? `• سددت ${fmt(paid)} من ${fmt(d.amount)} ج` : (d.addToBalance ? '• أُضيف للرصيد' : '• دين قديم')} ${d.note ? '• ' + d.note : ''}</div>
+              </div>
+              <span class="font-black text-rose-700">${fmt(d.repaid ? d.amount : rem)} ج</span>
+            </div>
+          `;
+        }).join('') : `<div class="text-center text-xs text-slate-400 py-4">لا توجد عمليات استلاف/ديون مسجلة.</div>`}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="grid grid-cols-2 gap-3">
+      <button onclick="reportDetailTab='additions'; selectedExpenseGroup=''; render();" class="bg-white p-4 rounded-2xl border-2 ${reportDetailTab === 'additions' ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-100'} text-center active:scale-[0.97] transition">
+        <div class="text-[11px] font-bold text-slate-500">إجمالي الإضافات ▾</div>
+        <div class="text-xl font-black text-emerald-700 mt-1">${fmt(totalAdd)} ج</div>
+      </button>
+      <button onclick="reportDetailTab='personal_exp'; selectedExpenseGroup=''; render();" class="bg-white p-4 rounded-2xl border-2 ${reportDetailTab === 'personal_exp' ? 'border-red-500 bg-red-50/40' : 'border-slate-100'} text-center active:scale-[0.97] transition">
+        <div class="text-[11px] font-bold text-slate-500">المصاريف الشخصية ▾</div>
+        <div class="text-xl font-black text-red-600 mt-1">${fmt(totalPExp)} ج</div>
+      </button>
+      <button onclick="reportDetailTab='work_exp'; selectedExpenseGroup=''; render();" class="bg-white p-4 rounded-2xl border-2 ${reportDetailTab === 'work_exp' ? 'border-orange-500 bg-orange-50/40' : 'border-slate-100'} text-center active:scale-[0.97] transition">
+        <div class="text-[11px] font-bold text-slate-500">مصاريف طلبات ▾</div>
+        <div class="text-xl font-black text-orange-600 mt-1">${fmt(totalWExp)} ج</div>
+      </button>
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 text-center">
+        <div class="text-[11px] font-bold text-slate-500">أموالك الفعلية الحالية</div>
+        <div class="text-xl font-black text-[#0f5132] mt-1">${fmt(b.personalTotal)} ج</div>
+      </div>
+      <button onclick="reportDetailTab='lendings'; selectedExpenseGroup=''; render();" class="bg-sky-50 p-4 rounded-2xl border-2 ${reportDetailTab === 'lendings' ? 'border-sky-500' : 'border-sky-200'} text-center active:scale-[0.97] transition">
+        <div class="text-[11px] font-bold text-sky-700">سلف ليك بره (تفاصيل) ▾</div>
+        <div class="text-xl font-black text-sky-800 mt-1">${fmt(b.totalLent)} ج</div>
+      </button>
+      <button onclick="reportDetailTab='debts'; selectedExpenseGroup=''; render();" class="bg-rose-50 p-4 rounded-2xl border-2 ${reportDetailTab === 'debts' ? 'border-rose-500' : 'border-rose-200'} text-center active:scale-[0.97] transition">
+        <div class="text-[11px] font-bold text-rose-700">ديون عليك (تفاصيل) ▾</div>
+        <div class="text-xl font-black text-rose-800 mt-1">${fmt(b.totalUnpaidDebts)} ج</div>
+      </button>
+    </div>
+
+    ${detailSection}
+  `;
+}
+
+function renderGroupedExpensesCard(list, title, color) {
+  const groups = groupExpensesByPrefix(list);
+  const borderCls = color === 'orange' ? 'border-orange-200' : 'border-red-200';
+  const textCls = color === 'orange' ? 'text-orange-700' : 'text-red-700';
+
+  if (selectedExpenseGroup) {
+    const g = groups.find(x => x.key === selectedExpenseGroup);
+    const items = g ? [...g.items].sort((a, z) => (z.date + (z.createdAt || '')).localeCompare(a.date + (a.createdAt || ''))) : [];
+    return `
+      <div class="bg-white rounded-3xl p-4 border ${borderCls} space-y-2.5 fade-in">
+        <div class="flex items-center justify-between">
+          <button onclick="selectedExpenseGroup=''; render();" class="text-xs font-extrabold ${textCls}">→ رجوع للمجموعات</button>
+          <span class="font-black text-xs text-slate-800">${selectedExpenseGroup} (${fmt(g ? g.total : 0)} ج)</span>
+        </div>
+        ${items.map(item => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs">
+            <div>
+              <div class="font-extrabold text-slate-800">${item.name} ${item.personName ? `(${item.personName})` : ''}</div>
+              <div class="text-[10px] text-slate-400">${item.date} ${item.paymentMethod ? '• ' + methodLabel(item.paymentMethod) : ''}</div>
+            </div>
+            <span class="font-black ${textCls}">-${fmt(item.amount)} ج</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="bg-white rounded-3xl p-4 border ${borderCls} space-y-2.5 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-sm ${textCls}">${title} (اضغط على أي بند للتفاصيل)</h3>
+        <button onclick="reportDetailTab=''; render();" class="text-xs font-bold text-slate-400">إغلاق ✕</button>
+      </div>
+      ${groups.length ? groups.map(g => `
+        <button onclick="selectedExpenseGroup='${g.key.replace(/'/g, "\\'")}'; render();" class="w-full p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between text-xs active:scale-[0.98] transition">
+          <div class="text-right">
+            <div class="font-extrabold text-slate-800">${g.key}</div>
+            <div class="text-[10px] text-slate-400">${g.items.length} عمليات • اضغط لعرض التفاصيل</div>
+          </div>
+          <span class="font-black ${textCls}">-${fmt(g.total)} ج ←</span>
+        </button>
+      `).join('') : `<div class="text-center text-xs text-slate-400 py-4">لا توجد مصاريف مسجلة.</div>`}
+    </div>
+  `;
+}
+
+// ==================== BACKUP, DEMO & CLEAR ====================
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `captain_cash_backup_${todayISO()}.json`;
+  a.click();
+  showToast('تم تحميل النسخة الاحتياطية');
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      state = { ...defaultData(), ...parsed };
+      saveState();
+      closeSettings();
+      showToast('تم استرجاع النسخة الاحتياطية بنجاح');
+      render();
+    } catch (err) {
+      showToast('ملف غير صالح', '❌');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function loadDemoData() {
+  state = {
+    orders: [
+      { id: uid(), type: 'partner', paymentMethod: 'cash', paidToRestaurant: 0, expected: 200, collected: 220, tip: 20, orderCode: '1042', date: todayISO(), createdAt: new Date().toISOString() },
+      { id: uid(), type: 'non_partner', paymentMethod: 'vodafone', paidToRestaurant: 150, expected: 180, collected: 190, tip: 10, orderCode: '1043', date: todayISO(), createdAt: new Date().toISOString() }
+    ],
+    payouts: [],
+    deposits: [],
+    resets: [],
+    workExpenses: [
+      { id: uid(), categoryType: 'essential', name: 'بنزين', amount: 60, personName: '', date: todayISO(), createdAt: new Date().toISOString() }
+    ],
+    personalAdditions: [
+      { id: uid(), amount: 500, paymentMethod: 'cash', note: 'رصيد بداية', date: todayISO(), createdAt: new Date().toISOString() }
+    ],
+    personalExpenses: [],
+    lendings: [],
+    debts: []
+  };
+  saveState();
+  closeSettings();
+  showToast('تم تحميل بيانات تجريبية للاختبار');
+  render();
+}
+
+function confirmClearAll() {
+  askConfirm('مسح جميع البيانات', 'هل أنت متأكد؟ سيتم مسح كل الأوردرات والحسابات نهائيًا من هذا الجهاز.', () => {
+    state = defaultData();
+    saveState();
+    closeSettings();
+    showToast('تم مسح جميع البيانات');
+    render();
+  });
+}
+
+// Start App
+render();
+</script>
+</body>
+</html>
